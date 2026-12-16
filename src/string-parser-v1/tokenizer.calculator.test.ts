@@ -3,8 +3,8 @@ import {
   type Token,
   type TokenContextModifier, tokenize,
   type TokenPattern,
-} from "@/string-parser-v1/tokenizer.ts"
-import { strInputComment } from "@@/utils/test/test.ts"
+} from "src/string-parser-v1/tokenizer.ts"
+import { strInputComment } from "src/shared/utils/test/test.ts"
 import { describe, expect, test } from "vitest"
 
 

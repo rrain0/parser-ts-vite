@@ -2,8 +2,8 @@ import {
   type ContextsOfTokens, type Lexeme,
   type Token,
   tokenize,
-} from "@/string-parser-v2/tokenizer.ts"
-import { strInputComment } from "@@/utils/test/test.ts"
+} from "src/string-parser-v2/tokenizer.ts"
+import { strInputComment } from "src/shared/utils/test/test.ts"
 import { describe, expect, test } from "vitest"
 
 

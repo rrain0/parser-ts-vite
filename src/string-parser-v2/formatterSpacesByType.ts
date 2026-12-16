@@ -1,4 +1,4 @@
-import type { Lexeme } from "@/string-parser-v2/tokenizer.ts"
+import type { Lexeme } from "src/string-parser-v2/tokenizer.ts"
 
 
 

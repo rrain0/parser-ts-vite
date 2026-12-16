@@ -54,7 +54,7 @@ export function isnumber<N extends number, T>(value: T | N): value is N {
 }
 
 // IS 'function'
-export function isfunction<F extends Function, T>(value: T | F): value is F {
+export function isfunction<F extends anyfun, T>(value: T | F): value is F {
   return typeof value === "function"
 }
 
@@ -78,7 +78,7 @@ export function isArray<A extends any[], T>(value: T | A): value is A {
 }
 
 // IS 'Function'
-export function isFunction<F extends Function, T>(value: T | F): value is F {
+export function isFunction<F extends anyfun, T>(value: T | F): value is F {
   return value instanceof Function
 }
 

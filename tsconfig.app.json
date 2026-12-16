@@ -60,8 +60,7 @@
     // Aliases for ts compiler.
     // Aliases used in CSS & Workers must be duplicated in vite.config.ts.
     "paths": {
-      "@/*": ["./src/*"],
-      "@@/*": ["./src/shared/*"],
+      "src/*": ["./src/*"],
     }
   }
 }

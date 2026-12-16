@@ -1,4 +1,4 @@
-import { Calculator } from "@/main.ts"
+import { Calculator } from "src/main.ts"
 import { describe, expect, test } from "vitest"
 
 

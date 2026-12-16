@@ -1,6 +1,6 @@
-import { arrDropLast } from "@@/utils/array/arrDropLast.ts"
-import { eqJson } from "@@/utils/js/eq.ts"
-import { notundef } from "@@/utils/ts/tsIs.ts"
+import { arrDropLast } from "src/shared/utils/array/arrDropLast.ts"
+import { eqJson } from "src/shared/utils/js/eq.ts"
+import { notundef } from "src/shared/utils/ts/tsIs.ts"
 
 
 // TODO v2:

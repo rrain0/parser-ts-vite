@@ -14,8 +14,7 @@ export default defineConfig(({ command, mode }) => {
       
       // Works for TS (+ Workers), CSS
       alias: {
-        "@": fileURLToPath(new URL("src", import.meta.url)),
-        "@@": fileURLToPath(new URL("src/shared", import.meta.url)),
+        "src": fileURLToPath(new URL("src", import.meta.url)),
       },
     },
     
