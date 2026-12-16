@@ -5,7 +5,7 @@ export { }
 declare global {
   interface ObjectConstructor {
     
-    keys<O extends object>(object: O): ObjectKeys<O>;
+    keys<O extends object>(object: O): ObjectKeys<O>
     
     values<O extends object>(object: O): ObjectValues<O>
     

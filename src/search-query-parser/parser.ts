@@ -1,4 +1,4 @@
-import { type Lexeme, tokenize, type TokenType } from './tokenizer.ts'
+import { type Lexeme, tokenize, type TokenType } from "./tokenizer.ts"
 
 
 
@@ -13,12 +13,12 @@ import { type Lexeme, tokenize, type TokenType } from './tokenizer.ts'
 
 
 export type NodeArgType =
-  | 'value' // самостоятельно вычисляемое значение
-  | 'idf' // указатель на значение извне
-  | 'string' // знаечние строкового литерала
+  | "value" // самостоятельно вычисляемое значение
+  | "idf" // указатель на значение извне
+  | "string" // знаечние строкового литерала
 
 export type NodeForType =
-  | 'consumer' // проверяемая нода для текущей ноды является аргументом
+  | "consumer" // проверяемая нода для текущей ноды является аргументом
   | NodeArgType
 
 export interface NodeInTree {
@@ -33,9 +33,9 @@ export interface NodeInTree {
 
 
 export type NodeCtxType =
-  | ''
-  | 'LPAREN'
-  | 'LDQUOTE'
+  | ""
+  | "LPAREN"
+  | "LDQUOTE"
 
 export interface NodeInCtx { inCtx: NodeCtxType[] }
 
@@ -49,26 +49,26 @@ export type NodeCtx = NodeInCtx & NodeDefineCtx
 
 
 export type NodeOpType =
-  | 'or'
-  | 'and'
-  | 'dot'
-  | 'eq'
-  | 'neq'
-  | 'gt'
-  | 'lt'
-  | 'gte'
-  | 'lte'
-  | 'lparen'
-  | 'rparen'
-  | 'ldquote'
-  | 'rdquote'
-  | 'expression'
+  | "or"
+  | "and"
+  | "dot"
+  | "eq"
+  | "neq"
+  | "gt"
+  | "lt"
+  | "gte"
+  | "lte"
+  | "lparen"
+  | "rparen"
+  | "ldquote"
+  | "rdquote"
+  | "expression"
   // Values
-  | 'string'
-  | 'number'
-  | 'space'
+  | "string"
+  | "number"
+  | "space"
   // Variable or field name
-  | 'idf'
+  | "idf"
 
 export interface NodeOp { type: NodeOpType }
 
@@ -80,94 +80,94 @@ export type Node = NodeInTree & NodeCtx & NodeOp
 
 // Node tree params
 const exprInT: NodeInTree = {
-  forNearL: 'value', forNearR: 'value',
+  forNearL: "value", forNearR: "value",
   forLPrec: 0, forRPrec: 0,
-  needR: ['value', 'idf'],
+  needR: ["value", "idf"],
 }
 const lparenInT: NodeInTree = {
-  forNearL: 'value', forNearR: 'consumer',
+  forNearL: "value", forNearR: "consumer",
   forLPrec: 6, forRPrec: 1,
-  needR: ['value', 'idf'],
+  needR: ["value", "idf"],
 }
 const rparenInT: NodeInTree = {
-  forNearL: 'consumer', forNearR: 'value',
+  forNearL: "consumer", forNearR: "value",
   forLPrec: 1, forRPrec: 6,
-  needL: ['value', 'idf'],
+  needL: ["value", "idf"],
 }
 const ldquoteInT: NodeInTree = {
-  forNearL: 'value', forNearR: 'consumer',
+  forNearL: "value", forNearR: "consumer",
   forLPrec: 6, forRPrec: 1,
-  needR: ['string'],
+  needR: ["string"],
 }
 const rdquoteInT: NodeInTree = {
-  forNearL: 'consumer', forNearR: 'value',
+  forNearL: "consumer", forNearR: "value",
   forLPrec: 1, forRPrec: 6,
-  needL: ['string'],
+  needL: ["string"],
 }
 const orInT: NodeInTree = {
-  forNearL: 'consumer', forNearR: 'consumer',
+  forNearL: "consumer", forNearR: "consumer",
   forLPrec: 2, forRPrec: 2,
-  needL: ['value', 'idf'], needR: ['value', 'idf'],
+  needL: ["value", "idf"], needR: ["value", "idf"],
 }
 const andInT: NodeInTree = {
-  forNearL: 'consumer', forNearR: 'consumer',
+  forNearL: "consumer", forNearR: "consumer",
   forLPrec: 3, forRPrec: 3,
-  needL: ['value', 'idf'], needR: ['value', 'idf'],
+  needL: ["value", "idf"], needR: ["value", "idf"],
 }
 const compInT: NodeInTree = {
-  forNearL: 'consumer', forNearR: 'consumer',
+  forNearL: "consumer", forNearR: "consumer",
   forLPrec: 4, forRPrec: 4,
-  needL: ['value', 'idf'], needR: ['value', 'idf'],
+  needL: ["value", "idf"], needR: ["value", "idf"],
 }
 const dotInT: NodeInTree = {
-  forNearL: 'consumer', forNearR: 'consumer',
+  forNearL: "consumer", forNearR: "consumer",
   forLPrec: 5, forRPrec: 5,
-  needL: ['idf'], needR: ['idf'],
+  needL: ["idf"], needR: ["idf"],
 }
 const valInT: NodeInTree = {
-  forNearL: 'value', forNearR: 'value',
+  forNearL: "value", forNearR: "value",
   forLPrec: 6, forRPrec: 6,
 }
 const stringInT: NodeInTree = {
-  forNearL: 'string', forNearR: 'string',
+  forNearL: "string", forNearR: "string",
   forLPrec: 6, forRPrec: 6,
 }
 const idfInT: NodeInTree = {
-  forNearL: 'idf', forNearR: 'idf',
+  forNearL: "idf", forNearR: "idf",
   forLPrec: 6, forRPrec: 6,
 }
 
 
 
 // Contexts
-const defCtx: NodeCtx = { inCtx: ['', 'LPAREN'] }
-const exprCtx: NodeCtx = { ...defCtx, startCtx: '' }
-const lparenCtx: NodeCtx = { ...defCtx, startCtx: 'LPAREN'  }
-const rparenCtx: NodeCtx = { inCtx: ['LPAREN'], endCtx: 'LPAREN' }
-const ldquoteCtx: NodeCtx = { ...defCtx, startCtx: 'LDQUOTE' }
-const rdquoteCtx: NodeCtx = { inCtx: ['LDQUOTE'], endCtx: 'LDQUOTE' }
-const stringCtx: NodeCtx = { inCtx: ['LDQUOTE'] }
+const defCtx: NodeCtx = { inCtx: ["", "LPAREN"] }
+const exprCtx: NodeCtx = { ...defCtx, startCtx: "" }
+const lparenCtx: NodeCtx = { ...defCtx, startCtx: "LPAREN" }
+const rparenCtx: NodeCtx = { inCtx: ["LPAREN"], endCtx: "LPAREN" }
+const ldquoteCtx: NodeCtx = { ...defCtx, startCtx: "LDQUOTE" }
+const rdquoteCtx: NodeCtx = { inCtx: ["LDQUOTE"], endCtx: "LDQUOTE" }
+const stringCtx: NodeCtx = { inCtx: ["LDQUOTE"] }
 
 
 
-export const orNode: Node = { type: 'or', ...orInT, ...defCtx }
-export const andNode: Node = { type: 'and', ...andInT, ...defCtx }
-export const dotNode: Node = { type: 'dot', ...dotInT, ...defCtx }
-export const eqNode: Node = { type: 'eq', ...compInT, ...defCtx }
-export const neqNode: Node = { type: 'neq', ...compInT, ...defCtx }
-export const gtNode: Node = { type: 'gt', ...compInT, ...defCtx }
-export const ltNode: Node = { type: 'lt', ...compInT, ...defCtx }
-export const gteNode: Node = { type: 'gte', ...compInT, ...defCtx }
-export const lteNode: Node = { type: 'lte', ...compInT, ...defCtx }
-export const lparenNode: Node = { type: 'lparen', ...lparenInT, ...lparenCtx }
-export const rparenNode: Node = { type: 'rparen', ...rparenInT, ...rparenCtx }
-export const ldquoteNode: Node = { type: 'ldquote', ...ldquoteInT, ...ldquoteCtx }
-export const rdquoteNode: Node = { type: 'rdquote', ...rdquoteInT, ...rdquoteCtx }
-export const idfNode: Node = { type: 'idf', ...idfInT, ...defCtx }
-export const stringNode: Node = { type: 'string', ...stringInT, ...stringCtx }
-export const numberNode: Node = { type: 'number', ...valInT, ...defCtx }
-export const spaceNode: Node = { type: 'space', ...valInT, ...defCtx }
-export const expressionNode: Node = { type: 'expression', ...exprInT, ...exprCtx }
+export const orNode: Node = { type: "or", ...orInT, ...defCtx }
+export const andNode: Node = { type: "and", ...andInT, ...defCtx }
+export const dotNode: Node = { type: "dot", ...dotInT, ...defCtx }
+export const eqNode: Node = { type: "eq", ...compInT, ...defCtx }
+export const neqNode: Node = { type: "neq", ...compInT, ...defCtx }
+export const gtNode: Node = { type: "gt", ...compInT, ...defCtx }
+export const ltNode: Node = { type: "lt", ...compInT, ...defCtx }
+export const gteNode: Node = { type: "gte", ...compInT, ...defCtx }
+export const lteNode: Node = { type: "lte", ...compInT, ...defCtx }
+export const lparenNode: Node = { type: "lparen", ...lparenInT, ...lparenCtx }
+export const rparenNode: Node = { type: "rparen", ...rparenInT, ...rparenCtx }
+export const ldquoteNode: Node = { type: "ldquote", ...ldquoteInT, ...ldquoteCtx }
+export const rdquoteNode: Node = { type: "rdquote", ...rdquoteInT, ...rdquoteCtx }
+export const idfNode: Node = { type: "idf", ...idfInT, ...defCtx }
+export const stringNode: Node = { type: "string", ...stringInT, ...stringCtx }
+export const numberNode: Node = { type: "number", ...valInT, ...defCtx }
+export const spaceNode: Node = { type: "space", ...valInT, ...defCtx }
+export const expressionNode: Node = { type: "expression", ...exprInT, ...exprCtx }
 
 // Маппинг токена в ноду
 export const tokenTypeToNode: Record<TokenType, Node[]> = {
@@ -221,13 +221,13 @@ export function parse(lexemes: Lexeme[]): AstNode {
     const currNode = currs.find(it => it.inCtx.includes(ctx))
     if (!currNode) {
       throw new Error(
-        `No nodes for ctx [${ctx}] and token type [${token.type}]. ` + 
+        `No nodes for ctx [${ctx}] and token type [${token.type}]. ` +
         `Expected nodes are [${JSON.stringify(currs)}]`
       )
     }
     
     // Пробелы скипаем
-    if (currNode.type === 'space') {
+    if (currNode.type === "space") {
       continue
     }
     
@@ -264,9 +264,9 @@ export function parse(lexemes: Lexeme[]): AstNode {
     
     
     // Для нод-значений берём и преобразуем значения
-    if (currNode.type === 'string') curr.value = lexeme.value
-    if (currNode.type === 'number') curr.value = +lexeme.value
-    if (currNode.type === 'idf') curr.value = lexeme.value
+    if (currNode.type === "string") curr.value = lexeme.value
+    if (currNode.type === "number") curr.value = +lexeme.value
+    if (currNode.type === "idf") curr.value = lexeme.value
     
     
     //console.log('prev', prev)
@@ -299,7 +299,7 @@ export function parse(lexemes: Lexeme[]): AstNode {
     // А смежные ноды не могут не быть связаны друг с другом.
     if (!currNeedL?.length) {
       throw new Error(
-        `Expected node to be operation with at least left arg, ` + 
+        `Expected node to be operation with at least left arg, ` +
         `but is [${JSON.stringify(curr.node)}]`
       )
     }
@@ -385,23 +385,23 @@ function insertUpRToCurrL(curr: AstNode, up: AstNode) {
 export function parserTest() {
   const inputs = [
     'event.type="click"',
-    'timestamp>100',
-    'value=3.14',
-    'a=1.', // ?????
+    "timestamp>100",
+    "value=3.14",
+    "a=1.", // ?????
     //'=', '!=', '>', '<', '>=', '<=',
-    'a=1 AND b=2 OR c=3',
-    'a=1 and b=2 or c=3',
-    '(a=1)and 4',
+    "a=1 AND b=2 OR c=3",
+    "a=1 and b=2 or c=3",
+    "(a=1)and 4",
     //'a="hello',
     //'a@b',
-    '  a  =  1  ',
+    "  a  =  1  ",
   ]
   inputs.slice(0, 1).forEach(it => {
     try {
-      console.log('input:', it)
+      console.log("input:", it)
       const lexemes = tokenize(it)
       const nodes = parse(lexemes)
-      console.log('nodes', nodes)
+      console.log("nodes", nodes)
     }
     catch (err) {
       console.error(err)

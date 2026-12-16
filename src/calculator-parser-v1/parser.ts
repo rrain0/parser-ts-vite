@@ -1,4 +1,4 @@
-import { type Lexeme, type TokenType } from './tokenizer.ts'
+import { type Lexeme, type TokenType } from "./tokenizer.ts"
 
 
 
@@ -13,11 +13,11 @@ import { type Lexeme, type TokenType } from './tokenizer.ts'
 
 
 export type NodeArgType =
-  | 'Value' // самостоятельно вычисляемое значение
-  | 'Idf' // указатель на значение извне
+  | "Value" // самостоятельно вычисляемое значение
+  | "Idf" // указатель на значение извне
 
 export type NodeForType =
-  | 'consumer' // проверяемая нода для текущей ноды является аргументом
+  | "consumer" // проверяемая нода для текущей ноды является аргументом
   | NodeArgType
 
 export interface NodeInTree {
@@ -32,8 +32,8 @@ export interface NodeInTree {
 
 
 export type NodeCtxType =
-  | ''
-  | 'LPAREN'
+  | ""
+  | "LPAREN"
 
 export interface NodeInCtx { inCtx: NodeCtxType[] }
 
@@ -47,20 +47,20 @@ export type NodeCtx = NodeInCtx & NodeDefineCtx
 
 
 export type NodeOpType =
-  | 'Plus'
-  | 'Minus'
-  | 'Mult'
-  | 'Div'
-  | 'Pow'
-  | 'Sqrt'
-  | 'LParen'
-  | 'RParen'
-  | 'Expression'
+  | "Plus"
+  | "Minus"
+  | "Mult"
+  | "Div"
+  | "Pow"
+  | "Sqrt"
+  | "LParen"
+  | "RParen"
+  | "Expression"
   // Values
-  | 'Number'
-  | 'Space'
+  | "Number"
+  | "Space"
   // Variable or field name
-  | 'Idf'
+  | "Idf"
 
 export interface NodeOp { type: NodeOpType }
 
@@ -72,71 +72,71 @@ export type Node = NodeInTree & NodeCtx & NodeOp
 
 // Node tree params
 const exprInT: NodeInTree = {
-  forNearL: 'Value', forNearR: 'Value',
+  forNearL: "Value", forNearR: "Value",
   forLPrec: 0, forRPrec: 0,
-  needR: ['Value', 'Idf'],
+  needR: ["Value", "Idf"],
 }
 const lparenInT: NodeInTree = {
-  forNearL: 'Value', forNearR: 'consumer',
+  forNearL: "Value", forNearR: "consumer",
   forLPrec: 6, forRPrec: 1,
-  needR: ['Value', 'Idf'],
+  needR: ["Value", "Idf"],
 }
 const rparenInT: NodeInTree = {
-  forNearL: 'consumer', forNearR: 'Value',
+  forNearL: "consumer", forNearR: "Value",
   forLPrec: 1, forRPrec: 6,
-  needL: ['Value', 'Idf'],
+  needL: ["Value", "Idf"],
 }
 const plusInT: NodeInTree = {
-  forNearL: 'consumer', forNearR: 'consumer',
+  forNearL: "consumer", forNearR: "consumer",
   forLPrec: 2, forRPrec: 2,
-  needL: ['Value', 'Idf'], needR: ['Value', 'Idf'],
+  needL: ["Value", "Idf"], needR: ["Value", "Idf"],
 }
 const multInT: NodeInTree = {
-  forNearL: 'consumer', forNearR: 'consumer',
+  forNearL: "consumer", forNearR: "consumer",
   forLPrec: 3, forRPrec: 3,
-  needL: ['Value', 'Idf'], needR: ['Value', 'Idf'],
+  needL: ["Value", "Idf"], needR: ["Value", "Idf"],
 }
 const powInT: NodeInTree = {
-  forNearL: 'consumer', forNearR: 'consumer',
+  forNearL: "consumer", forNearR: "consumer",
   forLPrec: 4, forRPrec: 4,
-  needL: ['Value', 'Idf'], needR: ['Value', 'Idf'],
+  needL: ["Value", "Idf"], needR: ["Value", "Idf"],
 }
 const sqrtInT: NodeInTree = {
-  forNearL: 'Value', forNearR: 'consumer',
+  forNearL: "Value", forNearR: "consumer",
   forLPrec: 6, forRPrec: 5,
-  needR: ['Value', 'Idf'],
+  needR: ["Value", "Idf"],
 }
 const valInT: NodeInTree = {
-  forNearL: 'Value', forNearR: 'Value',
+  forNearL: "Value", forNearR: "Value",
   forLPrec: 6, forRPrec: 6,
 }
 const idfInT: NodeInTree = {
-  forNearL: 'Idf', forNearR: 'Idf',
+  forNearL: "Idf", forNearR: "Idf",
   forLPrec: 6, forRPrec: 6,
 }
 
 
 
 // Contexts
-const defCtx: NodeCtx = { inCtx: ['', 'LPAREN'] }
-const exprCtx: NodeCtx = { ...defCtx, startCtx: '' }
-const lparenCtx: NodeCtx = { ...defCtx, startCtx: 'LPAREN'  }
-const rparenCtx: NodeCtx = { inCtx: ['LPAREN'], endCtx: 'LPAREN' }
+const defCtx: NodeCtx = { inCtx: ["", "LPAREN"] }
+const exprCtx: NodeCtx = { ...defCtx, startCtx: "" }
+const lparenCtx: NodeCtx = { ...defCtx, startCtx: "LPAREN" }
+const rparenCtx: NodeCtx = { inCtx: ["LPAREN"], endCtx: "LPAREN" }
 
 
 
-export const plusNode: Node = { type: 'Plus', ...plusInT, ...defCtx }
-export const minusNode: Node = { type: 'Minus', ...plusInT, ...defCtx }
-export const multNode: Node = { type: 'Mult', ...multInT, ...defCtx }
-export const divNode: Node = { type: 'Div', ...multInT, ...defCtx }
-export const powNode: Node = { type: 'Pow', ...powInT, ...defCtx }
-export const sqrtNode: Node = { type: 'Sqrt', ...sqrtInT, ...defCtx }
-export const lparenNode: Node = { type: 'LParen', ...lparenInT, ...lparenCtx }
-export const rparenNode: Node = { type: 'RParen', ...rparenInT, ...rparenCtx }
-export const idfNode: Node = { type: 'Idf', ...idfInT, ...defCtx }
-export const numberNode: Node = { type: 'Number', ...valInT, ...defCtx }
-export const spaceNode: Node = { type: 'Space', ...valInT, ...defCtx }
-export const expressionNode: Node = { type: 'Expression', ...exprInT, ...exprCtx }
+export const plusNode: Node = { type: "Plus", ...plusInT, ...defCtx }
+export const minusNode: Node = { type: "Minus", ...plusInT, ...defCtx }
+export const multNode: Node = { type: "Mult", ...multInT, ...defCtx }
+export const divNode: Node = { type: "Div", ...multInT, ...defCtx }
+export const powNode: Node = { type: "Pow", ...powInT, ...defCtx }
+export const sqrtNode: Node = { type: "Sqrt", ...sqrtInT, ...defCtx }
+export const lparenNode: Node = { type: "LParen", ...lparenInT, ...lparenCtx }
+export const rparenNode: Node = { type: "RParen", ...rparenInT, ...rparenCtx }
+export const idfNode: Node = { type: "Idf", ...idfInT, ...defCtx }
+export const numberNode: Node = { type: "Number", ...valInT, ...defCtx }
+export const spaceNode: Node = { type: "Space", ...valInT, ...defCtx }
+export const expressionNode: Node = { type: "Expression", ...exprInT, ...exprCtx }
 
 // Маппинг токена в ноду
 export const tokenTypeToNode: Record<TokenType, Node[]> = {
@@ -184,13 +184,13 @@ export function parse(lexemes: Lexeme[]): AstNode {
     const currNode = currs.find(it => it.inCtx.includes(ctx))
     if (!currNode) {
       throw new Error(
-        `No nodes for ctx [${ctx}] and token type [${token.type}]. ` + 
+        `No nodes for ctx [${ctx}] and token type [${token.type}]. ` +
         `Expected nodes are [${JSON.stringify(currs)}]`
       )
     }
     
     // Пробелы скипаем
-    if (currNode.type === 'Space') {
+    if (currNode.type === "Space") {
       continue
     }
     
@@ -227,8 +227,8 @@ export function parse(lexemes: Lexeme[]): AstNode {
     
     
     // Для нод-значений берём и преобразуем значения
-    if (currNode.type === 'Number') curr.value = +lexeme.value
-    if (currNode.type === 'Idf') curr.value = lexeme.value
+    if (currNode.type === "Number") curr.value = +lexeme.value
+    if (currNode.type === "Idf") curr.value = lexeme.value
     
     
     //console.log('prev', prev)
@@ -261,7 +261,7 @@ export function parse(lexemes: Lexeme[]): AstNode {
     // А смежные ноды не могут не быть связаны друг с другом.
     if (!currNeedL?.length) {
       throw new Error(
-        `Expected node to be operation with at least left arg, ` + 
+        `Expected node to be operation with at least left arg, ` +
         `but is [${JSON.stringify(curr.node)}]`
       )
     }

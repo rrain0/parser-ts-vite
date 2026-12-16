@@ -1,13 +1,13 @@
-import { parse } from './parser.ts'
-import { tokenize } from './tokenizer.ts'
-import { describe, expect, test } from 'vitest'
+import { parse } from "./parser.ts"
+import { tokenize } from "./tokenizer.ts"
+import { describe, expect, test } from "vitest"
 
 
 
-describe('tokenizer', () => {
+describe("tokenizer", () => {
   
-  test('(4 * (x^3 - 5) / (2 * y)) + sqrt(16 * x) - 3 * y^2', () => {
-    const lexemes = tokenize('(4 * (x^3 - 5) / (2 * y)) + sqrt(16 * x) - 3 * y^2')
+  test("(4 * (x^3 - 5) / (2 * y)) + sqrt(16 * x) - 3 * y^2", () => {
+    const lexemes = tokenize("(4 * (x^3 - 5) / (2 * y)) + sqrt(16 * x) - 3 * y^2")
     const ast = parse(lexemes)
     // TODO
     expect(ast).toEqual(undefined)

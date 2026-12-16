@@ -1,258 +1,290 @@
-import { defineConfig } from 'eslint/config'
-
-// yarn add --dev globals
-import globals from 'globals'
-
-// yarn add --dev eslint @eslint/js typescript typescript-eslint
-import js from '@eslint/js'
-import ts from 'typescript-eslint'
-
-// yarn add --dev @stylistic/eslint-plugin
-import stylistic from '@stylistic/eslint-plugin'
-
-// yarn add --dev eslint-plugin-promise
-import promise from 'eslint-plugin-promise'
-
-// https://github.com/prettier/eslint-plugin-prettier
-// package.json.devDependencies."eslint-plugin-prettier": "^5.2.1",
-//import prettierConfigRecommended from 'eslint-plugin-prettier/recommended'
-//import prettier from 'eslint-plugin-prettier'
+import { defineConfig, globalIgnores } from "eslint/config"
+import js from "@eslint/js"
+import ts from "typescript-eslint"
+import stylistic from "@stylistic/eslint-plugin"
 
 
 
+
+// eslint --fix  with CI/CD
+
+
+
+// About Prettier:
+// Prettier destroys intentional whitespaces & newlines
+// that are meant for splitting code blocks and for better readability.
+// ESLint Stylistic replaces Prettier as it can fix rules.
+
+
+
+
+const sSxFiles = ["**/*.{js,jsx,mjs,mjsx,cjs,ts,tsx,mts,mtsx,cts}"]
 
 export default defineConfig([
+  // JavaScript + TypeScript ESLint (@eslint/js, typescript-eslint)
+  // pnpm add --D @eslint/js typescript-eslint
+  ...(() => {
+    const files = sSxFiles
+    return [
+      {
+        extends: [js.configs.recommended, ts.configs.recommended],
+        files,
+      },
+      {
+        files,
+        rules: {
+          "no-async-promise-executor": "off",
+          "no-constant-binary-expression": "warn",
+          "no-constant-condition": "warn",
+          "no-empty": "off",
+          "no-empty-pattern": "off",
+          "no-empty-static-block": "off",
+          "no-self-assign": "off",
+          "no-unexpected-multiline": "off",
+          "no-unused-expressions": "off",
+          "no-useless-assignment": "off",
+          
+          "prefer-const": "off",
+          
+          "@typescript-eslint/no-unused-expressions": "off",
+          "@typescript-eslint/ban-ts-comment": "off",
+          "@typescript-eslint/no-unused-vars": "off",
+          "@typescript-eslint/ban-types": "off",
+          "@typescript-eslint/no-explicit-any": "off",
+          "@typescript-eslint/no-namespace": ["error", {
+            allowDeclarations: false,
+            allowDefinitionFiles: true,
+          }],
+          "@typescript-eslint/no-empty-object-type": "off",
+          "@typescript-eslint/no-unsafe-function-type": "error",
+        },
+      },
+    ]
+  })(),
   
-  // typescript
-  js.configs.recommended,
-  ts.configs.recommended,
+  
+
+  
+  // Stylistic ESLint (@stylistic/eslint-plugin)
+  // pnpm add --D @stylistic/eslint-plugin
+  // Configuration factory:
+  // https://eslint.style/guide/config-presets
+  // Config factory to all rules:
+  // https://github.com/eslint-stylistic/eslint-stylistic/blob/main/packages/eslint-plugin/configs/customize.ts
+  // All rules:
+  // https://eslint.style/rules
+  // Code style rules.
+  stylistic.configs.customize({
+    indent: 2,
+    quotes: "double",
+    semi: false,
+    jsx: false,
+    arrowParens: false,
+    braceStyle: "stroustrup",
+    blockSpacing: true,
+    quoteProps: "as-needed",
+    commaDangle: "always-multiline",
+    severity: "error",
+    experimental: false,
+  }),
   {
+    plugins: { "@stylistic": stylistic },
     rules: {
-      'eslint no-unused-expressions': 'off',
-      'no-async-promise-executor': 'off',
-      'no-constant-binary-expression': 'warn',
-      'no-constant-condition': 'warn',
-      'no-empty': 'off',
-      'no-empty-pattern': 'off',
-      'no-empty-static-block': 'off',
-      'no-self-assign': 'off',
-      'no-unexpected-multiline': 'off',
-      'no-useless-assignment': 'warn',
-      'prefer-const': 'warn',
-      '@typescript-eslint/no-unused-expressions': 'off',
-      '@typescript-eslint/ban-ts-comment': 'off',
-      '@typescript-eslint/no-unused-vars': 'off',
-      '@typescript-eslint/ban-types': 'off',
-      '@typescript-eslint/no-explicit-any': 'off',
-      '@typescript-eslint/no-namespace': 'off',
-      '@typescript-eslint/no-empty-object-type': 'off',
-      '@typescript-eslint/no-unsafe-function-type': 'off',
-    },
-  },
-  
-  
-  // https://eslint.style/packages/default
-  // @stylistic/eslint-plugin
-  // code style rules
-  {
-    plugins: {
-      '@stylistic': stylistic,
-    },
-    rules: {
-      '@stylistic/arrow-parens': 'off',
-      '@stylistic/arrow-spacing': ['error', { before: true, after: true }],
-      '@stylistic/block-spacing': ['error', 'always'],
-      //'@stylistic/brace-style': ['error', 'stroustrup', { allowSingleLine: true }],
-      '@stylistic/brace-style': 'off',
-      '@stylistic/comma-dangle': ['warn', {
-        arrays: 'always-multiline',
-        tuples: 'only-multiline',
-        enums: 'always-multiline',
-        objects: 'always-multiline',
-        imports: 'only-multiline',
-        exports: 'always-multiline',
-        functions: 'only-multiline',
-        generics: 'only-multiline',
+      "@stylistic/array-bracket-newline": ["error", "consistent"],
+      "@stylistic/array-bracket-spacing": ["error", "never"],
+      "@stylistic/array-element-newline": "off",
+      
+      "@stylistic/arrow-parens": "off",
+      "@stylistic/arrow-spacing": ["error", { before: true, after: true }],
+      
+      "@stylistic/block-spacing": ["error", "always"],
+      "@stylistic/brace-style": ["error", "stroustrup", { allowSingleLine: true }],
+      
+      "@stylistic/comma-dangle": ["error", {
+        arrays: "always-multiline",
+        objects: "always-multiline",
+        imports: "always-multiline",
+        exports: "always-multiline",
+        functions: "never",
+        importAttributes: "always-multiline",
+        dynamicImports: "always-multiline",
+        enums: "always-multiline",
+        generics: "only-multiline",
+        tuples: "always-multiline",
       }],
-      '@stylistic/comma-spacing': ['error', { before: false, after: true }],
-      '@stylistic/comma-style': ['error', 'last'],
-      '@stylistic/computed-property-spacing': ['error', 'never'],
-      '@stylistic/dot-location': ['error', 'property'],
-      //'@stylistic/eol-last': ['error', 'always'],
-      '@stylistic/eol-last': 'off',
-      '@stylistic/function-call-spacing': ['error', 'never'],
-      '@stylistic/function-call-argument-newline': 'off',
-      '@stylistic/function-paren-newline': 'off',
-      '@stylistic/generator-star-spacing': 'off',
-      '@stylistic/implicit-arrow-linebreak': 'off',
+      "@stylistic/comma-spacing": ["error", { before: false, after: true }],
+      "@stylistic/comma-style": ["error", "last"],
+      
+      "@stylistic/computed-property-spacing": ["error", "never"],
+      "@stylistic/curly-newline": ["error", { consistent: true }],
+      
+      "@stylistic/dot-location": ["error", "property"],
+      
+      "@stylistic/eol-last": ["error", "always"],
+      
+      "@stylistic/function-call-argument-newline": "off",
+      "@stylistic/function-call-spacing": ["error", "never"],
+      "@stylistic/function-paren-newline": "off",
+      
+      "@stylistic/generator-star-spacing": ["error", {
+        before: false, after: true,
+        named: { before: false, after: true },
+        anonymous: { before: false, after: false },
+        method: { before: false, after: false },
+        shorthand: { before: false, after: false },
+      }],
+      
+      "@stylistic/implicit-arrow-linebreak": ["error", "beside"],
+      
       // https://eslint.style/rules/js/indent
-      '@stylistic/indent': ['warn', 2, {
+      "@stylistic/indent": ["error", 2, {
+        // https://eslint.org/docs/latest/extend/selectors
+        // https://astexplorer.net/ config: lang: JavaScript, parser: @typescript-eslint/parser
+        // Array of selectors with AST tokens
+        ignoredNodes: [
+          // 'TsModuleBlock > BlockStatement',
+          // 'TSMappedType > TSConditionalType',
+        ],
         // numbers are multipliers for base indent
         SwitchCase: 1,
         VariableDeclarator: 1,
         outerIIFEBody: 1,
         MemberExpression: 1,
-        FunctionDeclaration: {
-          parameters: 1,
-          body: 1,
-        },
-        FunctionExpression: {
-          parameters: 1,
-          body: 1,
-        },
-        StaticBlock: {
-          body: 1,
-        },
-        CallExpression: {
-          arguments: 1,
-        },
+        FunctionDeclaration: { parameters: 1, body: 1, returnType: 1 },
+        FunctionExpression: { parameters: 1, body: 1, returnType: 1 },
+        StaticBlock: { body: 1 },
+        CallExpression: { arguments: 1 },
         ArrayExpression: 1,
         ObjectExpression: 1,
         ImportDeclaration: 1,
-        flatTernaryExpressions: false,
+        flatTernaryExpressions: true,
         offsetTernaryExpressions: false,
-        // https://eslint.org/docs/latest/extend/selectors
-        // https://astexplorer.net/ config: lang: JavaScript, parser: @typescript-eslint/parser
-        // Array of selectors with AST tokens
-        ignoredNodes: ['TsModuleBlock > BlockStatement', 'TSMappedType > TSConditionalType'],
+        assignmentOperator: 1,
         ignoreComments: false,
-        tabLength: 2,
       }],
-      // '@stylistic/key-spacing': ['error', {
-      //   beforeColon: false, afterColon: true/*, align: 'value'*/
-      // }],
-      '@stylistic/key-spacing': 'off',
-      '@stylistic/keyword-spacing': ['error', { before: true, after: true }],
-      // doesn't matter what linebreak style - git fixes it
-      //'@stylistic/linebreak-style': ['error', 'unix'],
-      '@stylistic/linebreak-style': 'off',
-      '@stylistic/lines-around-comment': 'off',
-      '@stylistic/lines-between-class-members': 'off',
-      '@stylistic/max-len': ['warn', { code: 100, tabWidth: 2 }],
-      '@stylistic/max-statements-per-line': 'off',
-      '@stylistic/multiline-ternary': 'off',
-      '@stylistic/new-parens': ['error', 'always'],
-      '@stylistic/newline-per-chained-call': ['error', { ignoreChainWithDepth: 5 }],
-      '@stylistic/no-confusing-arrow': 'off',
-      //'@stylistic/no-extra-parens': ['error'],
-      '@stylistic/no-extra-semi': 'off',
-      '@stylistic/no-floating-decimal': 'error',
-      //'@stylistic/no-mixed-operators': 'error',
-      '@stylistic/no-mixed-spaces-and-tabs': 'error',
-      // '@stylistic/no-multi-spaces': ['error', {
-      //   ignoreEOLComments: true, exceptions: { Property: true },
-      // }],
-      '@stylistic/no-multi-spaces': 'off',
-      //'@stylistic/no-multiple-empty-lines': ['error', { max: 8, maxBOF: 8, maxEOF: 8 }],
-      '@stylistic/no-multiple-empty-lines': 'off',
-      '@stylistic/no-tabs': 'error',
-      '@stylistic/no-trailing-spaces': 'off',
-      '@stylistic/no-whitespace-before-property': 'error',
-      '@stylistic/nonblock-statement-body-blocks': 'off',
-      '@stylistic/object-curly-newline': 'off',
-      '@stylistic/object-curly-spacing': ['error', 'always'],
-      //'@stylistic/object-property-newline': ['error', { allowAllPropertiesOnSameLine: true }],
-      '@stylistic/object-property-newline': 'off',
-      '@stylistic/one-var-declaration-per-line': 'off',
-      '@stylistic/operator-linebreak': 'off',
-      //'@stylistic/operator-linebreak': ['error', 'before', { overrides: { '=': 'after' } }],
-      '@stylistic/padded-blocks': 'off',
-      '@stylistic/padding-line-between-statements': 'off',
-      '@stylistic/quote-props': 'off',
-      '@stylistic/quotes': ['error', 'single', { avoidEscape: true, allowTemplateLiterals: true }],
-      '@stylistic/rest-spread-spacing': ['error', 'never'],
-      '@stylistic/semi': ['error', 'never'],
-      '@stylistic/semi-spacing': ['error', { before: false, after: true }],
-      '@stylistic/semi-style': ['error', 'first'],
-      '@stylistic/space-before-blocks': [
-        'error',
-        { functions: 'always', keywords: 'always', classes: 'always' },
-      ],
-      '@stylistic/space-before-function-paren': 'off',
-      '@stylistic/space-in-parens': 'off',
-      '@stylistic/space-infix-ops': 'off',
-      '@stylistic/space-unary-ops': ['error', { 'words': true, 'nonwords': false }],
-      '@stylistic/spaced-comment': 'off',
-      '@stylistic/switch-colon-spacing': ['error', { before: false, after: true }],
-      '@stylistic/template-curly-spacing': ['error', 'never'],
-      '@stylistic/template-tag-spacing': ['error', 'never'],
-      '@stylistic/wrap-iife': 'off',
-      '@stylistic/wrap-regex': 'off',
-      '@stylistic/yield-star-spacing': 'off',
+      "@stylistic/indent-binary-ops": ["error", 2],
       
-      // JSX rules
-      '@stylistic/jsx-child-element-spacing': 'warn',
-      '@stylistic/jsx-closing-bracket-location': ['error', 'line-aligned'],
-      '@stylistic/jsx-closing-tag-location': ['error', 'line-aligned'],
-      '@stylistic/jsx-curly-brace-presence': ['warn', {
-        props: 'never',
-        children: 'never',
-        propElementValues: 'always',
+      "@stylistic/key-spacing": ["error", {
+        beforeColon: false,
+        afterColon: true,
+        mode: "strict",
       }],
-      /*
-        Disabled for
-        {condition && (
-          <Elem>
-          .....
-          </Elem>
-        )}
-      */
-      '@stylistic/jsx-curly-newline': 'off',
-      '@stylistic/jsx-curly-spacing': ['error', { when: 'never' }],
-      '@stylistic/jsx-equals-spacing': ['error', 'never'],
-      '@stylistic/jsx-first-prop-new-line': 'off', /*['error', 'multiline']*/
-      '@stylistic/jsx-function-call-newline': 'off',
-      '@stylistic/jsx-indent': ['warn', 2, {
-        checkAttributes: true,
-        indentLogicalExpressions: true,
+      "@stylistic/keyword-spacing": ["error", { before: true, after: true }],
+      
+      "@stylistic/line-comment-position": "off",
+      // Git controls linebreaks
+      "@stylistic/linebreak-style": "off",
+      "@stylistic/lines-around-comment": "off",
+      "@stylistic/lines-between-class-members": "off",
+      // 'off' - Rule works strange
+      "@stylistic/list-style": "off",
+      
+      "@stylistic/max-len": ["error", {
+        code: 100,
+        tabWidth: 2,
+        comments: 100,
+        ignoreComments: false,
+        ignoreTrailingComments: true,
+        ignoreUrls: true,
+        ignoreStrings: false,
+        ignoreTemplateLiterals: false,
+        ignoreRegExpLiterals: false,
       }],
-      '@stylistic/jsx-indent-props': ['warn', 2],
-      '@stylistic/jsx-max-props-per-line': 'off',
-      '@stylistic/jsx-newline': 'off',
-      '@stylistic/jsx-one-expression-per-line': 'off',
-      '@stylistic/jsx-pascal-case': ['error', { allowNamespace: true }],
-      // it disallows empty lines between jsx props
-      '@stylistic/jsx-props-no-multi-spaces': 'off',
-      '@stylistic/jsx-quotes': ['warn', 'prefer-single'],
-      '@stylistic/jsx-self-closing-comp': 'warn',
-      '@stylistic/jsx-sort-props': 'off',
-      '@stylistic/jsx-tag-spacing': ['warn', { beforeSelfClosing: 'never' }],
-      '@stylistic/jsx-wrap-multilines': ['error', {
-        declaration: 'parens-new-line',
-        assignment: 'parens-new-line',
-        return: 'parens-new-line',
-        arrow: 'parens-new-line',
-        condition: 'parens-new-line',
-        logical: 'parens-new-line',
-        prop: 'ignore',
-        propertyValue: 'parens-new-line',
+      "@stylistic/max-statements-per-line": "off",
+      
+      "@stylistic/member-delimiter-style": ["error", {
+        multiline: { delimiter: "none", requireLast: true },
+        singleline: { delimiter: "semi", requireLast: false },
       }],
+      "@stylistic/multiline-comment-style": "off",
+      "@stylistic/multiline-ternary": "off",
+      
+      "@stylistic/new-parens": ["error", "always"],
+      "@stylistic/newline-per-chained-call": ["error", { ignoreChainWithDepth: 5 }],
+      
+      "@stylistic/no-confusing-arrow": "off",
+      "@stylistic/no-extra-parens": "off",
+      "@stylistic/no-extra-semi": "off",
+      "@stylistic/no-floating-decimal": "error",
+      "@stylistic/no-mixed-operators": "off",
+      "@stylistic/no-mixed-spaces-and-tabs": "error",
+      "@stylistic/no-multi-spaces": "error",
+      "@stylistic/no-multiple-empty-lines": ["error", { max: 8, maxBOF: 8, maxEOF: 8 }],
+      "@stylistic/no-tabs": "error",
+      "@stylistic/no-trailing-spaces": ["error", { skipBlankLines: true, ignoreComments: true }],
+      // '2 .toFixed()' - is ok
+      "@stylistic/no-whitespace-before-property": "off",
+      
+      "@stylistic/nonblock-statement-body-position": ["error", "beside"],
+      
+      "@stylistic/object-curly-newline": ["error", { consistent: true }],
+      "@stylistic/object-curly-spacing": ["error", "always", { emptyObjects: "always" }],
+      "@stylistic/object-property-newline": "off",
+      
+      // 'off' - Any format is acceptable
+      "@stylistic/one-var-declaration-per-line": "off",
+      // 'off' - Too complex & situative rule (ternary, TS multiline union types, ...)
+      "@stylistic/operator-linebreak": "off",
+      
+      // 'off' - Developer decides for better readability
+      "@stylistic/padded-blocks": "off",
+      //'@stylistic/padded-blocks': ['error', 'never', { allowSingleLineBlocks: true }],
+      
+      // 'off' - Developer decides for better readability
+      "@stylistic/padding-line-between-statements": "off",
+      
+      // 'off' - Developer decides for better readability
+      "@stylistic/quote-props": "off",
+      "@stylistic/quotes": ["error", "double", {
+        avoidEscape: true,
+        allowTemplateLiterals: "always",
+      }],
+      
+      "@stylistic/rest-spread-spacing": ["error", "never"],
+      
+      "@stylistic/semi": ["error", "never"],
+      "@stylistic/semi-spacing": ["error", { before: false, after: true }],
+      "@stylistic/semi-style": ["error", "first"],
+      
+      "@stylistic/space-before-blocks": ["error", "always"],
+      "@stylistic/space-before-function-paren": ["error", {
+        anonymous: "never",
+        named: "never",
+        asyncArrow: "always",
+        catch: "always",
+      }],
+      // 'off' - Developer decides for better readability
+      "@stylistic/space-in-parens": "off",
+      "@stylistic/space-infix-ops": ["error", { int32Hint: false }],
+      "@stylistic/space-unary-ops": ["error", { words: true, nonwords: false }],
+      // 'off' - Excessive cognitive load
+      "@stylistic/spaced-comment": "off",
+      //'@stylistic/spaced-comment': ['error', 'always', { block: { balanced: true } }],
+      "@stylistic/switch-colon-spacing": ["error", { before: false, after: true }],
+      
+      "@stylistic/template-curly-spacing": ["error", "never"],
+      "@stylistic/template-tag-spacing": ["error", "never"],
+      
+      "@stylistic/type-annotation-spacing": ["error", {
+        before: false, after: true,
+        overrides: {
+          questionMark: { before: false, after: false },
+        },
+      }],
+      "@stylistic/type-generic-spacing": ["error", { before: false, after: false }],
+      "@stylistic/type-named-tuple-spacing": ["error"],
+      
+      "@stylistic/wrap-iife": ["error", "inside", { functionPrototypeMethods: true }],
+      "@stylistic/wrap-regex": "off",
+      
+      "@stylistic/yield-star-spacing": ["error", { before: false, after: true }],
     },
   },
   
   
-  // https://www.npmjs.com/package/eslint-plugin-promise
-  promise.configs['flat/recommended'],
-  {
-    /*plugins: {
-      'promise': promise,
-    },*/
-    rules: {
-      'promise/always-return': 'off',
-      'promise/catch-or-return': 'off',
-      'promise/no-callback-in-promise': 'off',
-    },
-  },
   
-  
-  // I do not use prettier because it formats my code in a strange non-configurable way.
-  // Collapsing cause code becomes harder to read:
-  // https://prettier.io/docs/en/rationale.html#empty-lines
-  
-  // prettier config - must be last
-  //prettierConfigRecommended, // works
-  
-  
-  // !!! 'ignores' must be in a standalone object to work globally
-  { ignores: ['dist', 'dev-dist'] },
+  globalIgnores([
+    "dist/**",
+    "dev-dist/**",
+  ]),
 ])

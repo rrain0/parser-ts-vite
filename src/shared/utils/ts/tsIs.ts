@@ -29,7 +29,7 @@ export function notnull<T>(value: T | null): value is T {
 }
 
 // NOT 'null' & NOT 'undefined'
-export function notnullish<E extends {}, T>(value: T | E): value is E {
+export function notnullish<E extends { }, T>(value: T | E): value is E {
   return value !== null && value !== undefined
 }
 
@@ -40,27 +40,27 @@ export function isnullish<NE extends nullish, T>(value: T | NE): value is NE {
 
 // IS 'boolean'
 export function isbool<B extends boolean, T>(value: T | B): value is B {
-  return typeof value === 'boolean'
+  return typeof value === "boolean"
 }
 
 // IS 'string'
 export function isstring<S extends string, T>(value: T | S): value is S {
-  return typeof value === 'string'
+  return typeof value === "string"
 }
 
 // IS 'number'
 export function isnumber<N extends number, T>(value: T | N): value is N {
-  return typeof value === 'number'
+  return typeof value === "number"
 }
 
 // IS 'function'
 export function isfunction<F extends Function, T>(value: T | F): value is F {
-  return typeof value === 'function'
+  return typeof value === "function"
 }
 
 // IS object (IS 'object' & NOT 'null')
 export function isobject<T>(value: T): value is Isobject<T> {
-  return typeof value === 'object' && value !== null
+  return typeof value === "object" && value !== null
 }
 
 
@@ -94,12 +94,12 @@ export function isRecord<R extends object, T>(value: R | any[] | anyfun | T): va
 
 export function assertNever(value: never): never {
   throw new Error(
-    `This code must not be reached because value must be never, but it is: ${value}`,
+    `This code must not be reached because value must be never, but it is: ${value}`
   )
 }
 
 export function assertNeverTrue(value: false): never {
   throw new Error(
-    `This code must not be reached because value must be false, but it is: ${value}`,
+    `This code must not be reached because value must be false, but it is: ${value}`
   )
 }

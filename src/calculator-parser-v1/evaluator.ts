@@ -1,9 +1,9 @@
-import type { AstNode } from './parser.ts'
+import type { AstNode } from "./parser.ts"
 
 
 
 export function evaluate(root: AstNode, object: Record<any, any>): boolean {
-  if (root.node.type !== 'Expression') {
+  if (root.node.type !== "Expression") {
     throw new Error(
       `root node must be of type 'Expression' but is [${JSON.stringify(root)}]`
     )
@@ -12,21 +12,21 @@ export function evaluate(root: AstNode, object: Record<any, any>): boolean {
   if (!root.nodeR) return true
   
   type LR = {
-    from: 'l' | 'r'
+    from: "l" | "r"
     l?: any
     r?: any
-    context?: 'dot' | undefined
+    context?: "dot" | undefined
   }
   
   let node = root
-  const rootValue: LR = { from: 'r' }
+  const rootValue: LR = { from: "r" }
   const stack: LR[] = [rootValue]
   
   while (true) {
     const stackFrame = stack.at(-1)!
     const t = node.node.type
     
-    if (!('l' in stackFrame)) {
+    if (!("l" in stackFrame)) {
       const needL = !!node.node.needL?.length
       
       if (!needL) stackFrame.l = undefined
@@ -41,12 +41,12 @@ export function evaluate(root: AstNode, object: Record<any, any>): boolean {
         
         node = nodeL
         const context = stackFrame.context
-        stack.push({ from: 'l', context })
+        stack.push({ from: "l", context })
         continue
       }
     }
     
-    if (!('r' in stackFrame)) {
+    if (!("r" in stackFrame)) {
       const needR = !!node.node.needR?.length
       
       if (!needR) stackFrame.r = undefined
@@ -61,7 +61,7 @@ export function evaluate(root: AstNode, object: Record<any, any>): boolean {
         
         node = nodeR
         const context = stackFrame.context
-        stack.push({ from: 'r', context })
+        stack.push({ from: "r", context })
         continue
       }
     }
@@ -72,34 +72,34 @@ export function evaluate(root: AstNode, object: Record<any, any>): boolean {
     
     let value
     
-    if (t === 'Plus') {
+    if (t === "Plus") {
       value = stackFrame.l + stackFrame.r
     }
-    else if (t === 'Minus') {
+    else if (t === "Minus") {
       value = stackFrame.l - stackFrame.r
     }
-    else if (t === 'Mult') {
+    else if (t === "Mult") {
       value = stackFrame.l * stackFrame.r
     }
-    else if (t === 'Div') {
+    else if (t === "Div") {
       value = stackFrame.l / stackFrame.r
     }
-    else if (t === 'Pow') {
+    else if (t === "Pow") {
       value = Math.pow(stackFrame.l, stackFrame.r)
     }
-    else if (t === 'Sqrt') {
+    else if (t === "Sqrt") {
       value = Math.sqrt(stackFrame.r)
     }
-    else if (t === 'LParen') {
+    else if (t === "LParen") {
       value = stackFrame.r
     }
-    else if (t === 'RParen') {
+    else if (t === "RParen") {
       value = stackFrame.l
     }
-    else if (t === 'Number') {
+    else if (t === "Number") {
       value = node.value as number
     }
-    else if (t === 'Idf') {
+    else if (t === "Idf") {
       value = object[node.value as string]
     }
     

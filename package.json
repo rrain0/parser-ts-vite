@@ -8,6 +8,7 @@
     "build": "tsc && vite build",
     "test": "vitest --run",
     "lint": "eslint .",
+    "lint:fix": "eslint --fix",
     "preview": "vite preview"
   },
   "@COMMENT--terser": "'terser' used by @vitejs/plugin-legacy for minification",

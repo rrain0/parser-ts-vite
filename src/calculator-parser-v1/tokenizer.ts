@@ -2,21 +2,21 @@
 
 
 export type TokenType =
-  | 'SQRT'
-  | 'LPAREN'
-  | 'RPAREN'
-  | 'PLUS'
-  | 'MINUS'
-  | 'MULT'
-  | 'DIV'
-  | 'POW'
-  | 'NUMBER'
-  | 'IDENTIFIER'
-  | 'SPACE'
+  | "SQRT"
+  | "LPAREN"
+  | "RPAREN"
+  | "PLUS"
+  | "MINUS"
+  | "MULT"
+  | "DIV"
+  | "POW"
+  | "NUMBER"
+  | "IDENTIFIER"
+  | "SPACE"
 
 export type TokenCtxType =
-  | ''
-  | 'LPAREN'
+  | ""
+  | "LPAREN"
   
 
 export interface LexemePat {
@@ -39,22 +39,22 @@ export interface Lexeme {
 }
 
 // Типы и паттерны лексем
-const sqrtLx: LexemePat = { type: 'SQRT', pattern: /^(sqrt|SQRT)/ }
-const lparenLx: LexemePat = { type: 'LPAREN', string: '(' }
-const rparenLx: LexemePat = { type: 'RPAREN', string: ')' }
-const minusLx: LexemePat = { type: 'MINUS', string: '-' }
-const plusLx: LexemePat = { type: 'PLUS', string: '+' }
-const multLx: LexemePat = { type: 'MULT', string: '*' }
-const divLx: LexemePat = { type: 'DIV', string: '/' }
-const powLx: LexemePat = { type: 'POW', string: '^' }
-const numberLx: LexemePat = { type: 'NUMBER', pattern: /^\d+([.]\d+)?/ }
-const idfLx: LexemePat = { type: 'IDENTIFIER', pattern: /^[a-zA-Z_]+/ }
-const spaceLx: LexemePat = { type: 'SPACE', pattern: /^\s+/ }
+const sqrtLx: LexemePat = { type: "SQRT", pattern: /^(sqrt|SQRT)/ }
+const lparenLx: LexemePat = { type: "LPAREN", string: "(" }
+const rparenLx: LexemePat = { type: "RPAREN", string: ")" }
+const minusLx: LexemePat = { type: "MINUS", string: "-" }
+const plusLx: LexemePat = { type: "PLUS", string: "+" }
+const multLx: LexemePat = { type: "MULT", string: "*" }
+const divLx: LexemePat = { type: "DIV", string: "/" }
+const powLx: LexemePat = { type: "POW", string: "^" }
+const numberLx: LexemePat = { type: "NUMBER", pattern: /^\d+([.]\d+)?/ }
+const idfLx: LexemePat = { type: "IDENTIFIER", pattern: /^[a-zA-Z_]+/ }
+const spaceLx: LexemePat = { type: "SPACE", pattern: /^\s+/ }
 
 // Контекст лексем
-const defCtx: TokenCtx = { inCtx: ['', 'LPAREN'] }
-const lparenCtx: TokenCtx = { ...defCtx, startCtx: 'LPAREN'  }
-const rparenCtx: TokenCtx = { inCtx: ['LPAREN'], endCtx: 'LPAREN' }
+const defCtx: TokenCtx = { inCtx: ["", "LPAREN"] }
+const lparenCtx: TokenCtx = { ...defCtx, startCtx: "LPAREN" }
+const rparenCtx: TokenCtx = { inCtx: ["LPAREN"], endCtx: "LPAREN" }
 
 // Сами токены
 export const sqrtTk: Token = { ...sqrtLx, ...defCtx }
@@ -92,10 +92,10 @@ export const finalTokens: Token[] = [
 export function tokenize(input: string, tokens: Token[] = finalTokens): Lexeme[] {
   const ctxToTokens = new Map<TokenCtxType, Token[]>()
   
-  const rootCtx: TokenCtxType = ''
+  const rootCtx: TokenCtxType = ""
   
   for (const token of tokens) {
-    const { inCtx = [''] } = token
+    const { inCtx = [""] } = token
     for (let ctx of inCtx) {
       ctx ??= rootCtx
       if (!ctxToTokens.has(ctx)) ctxToTokens.set(ctx, [token])
@@ -140,7 +140,7 @@ export function tokenize(input: string, tokens: Token[] = finalTokens): Lexeme[]
     throw new Error(`No available tokens for ctx: ${ctx}`)
   }
   
-  if (JSON.stringify(ctxStack) !== JSON.stringify([''])) {
+  if (JSON.stringify(ctxStack) !== JSON.stringify([""])) {
     throw new Error(`Unclosed ctxs: ${ctxStack.slice(1)}`)
   }
   

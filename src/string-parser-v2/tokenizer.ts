@@ -1,6 +1,6 @@
-import { arrDropLast } from '@@/utils/array/arrDropLast.ts'
-import { eqJson } from '@@/utils/js/eq.ts'
-import { notundef } from '@@/utils/ts/tsIs.ts'
+import { arrDropLast } from "@@/utils/array/arrDropLast.ts"
+import { eqJson } from "@@/utils/js/eq.ts"
+import { notundef } from "@@/utils/ts/tsIs.ts"
 
 
 
@@ -70,7 +70,7 @@ export interface TokenPattern<TokenType extends string> {
 
 export type TokenMatcher = (input: string, i: number) => TokenMatch | undefined
 
-export type TokenMatch = { i: number, value: string }
+export type TokenMatch = { i: number; value: string }
 
 export interface TokenContextModifier<TokenContextType extends string> {
   // Token starts new context
@@ -105,7 +105,7 @@ export function tokenize<
 >(
   input: string,
   contexts: ContextsOfTokens<TokenType, TokenContextType>,
-  rootContext: TokenContextType,
+  rootContext: TokenContextType
 ): Lexeme<TokenType, TokenContextType>[] {
   type T = TokenType
   type Ctx = TokenContextType
@@ -157,7 +157,7 @@ export function tokenize<
 function matchToken<TokenType extends string, TokenContextType extends string>(
   input: string,
   i: number,
-  tokens: Token<TokenType, TokenContextType>[],
+  tokens: Token<TokenType, TokenContextType>[]
 ): Lexeme<TokenType, TokenContextType> | undefined {
   for (const token of tokens) {
     if (notundef(token.string)) {

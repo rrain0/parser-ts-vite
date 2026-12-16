@@ -1,37 +1,37 @@
 import {
   formatSpacesByType,
   type FormatterSpacesByType,
-} from '@/string-parser-v2/formatterSpacesByType.ts'
+} from "@/string-parser-v2/formatterSpacesByType.ts"
 import {
   type ContextsOfTokens, type Lexeme,
   type Token,
   tokenize,
-} from '@/string-parser-v2/tokenizer.ts'
-import { strInputComment } from '@@/utils/test/test.ts'
-import { describe, expect, test } from 'vitest'
+} from "@/string-parser-v2/tokenizer.ts"
+import { strInputComment } from "@@/utils/test/test.ts"
+import { describe, expect, test } from "vitest"
 
 
 
 // Create calculator tokenizer config
 
 export type TokenType =
-  | 'MINUS'
-  | 'PLUS'
-  | 'MULT'
-  | 'DIV'
-  | 'POW'
-  | 'SQRT'
-  | 'LPAREN'
-  | 'RPAREN'
-  | 'NUMBER'
-  | 'IDENTIFIER'
-  | 'SPACE'
-  | 'UNOPENED_RPAREN'
-  | 'UNKNOWN'
+  | "MINUS"
+  | "PLUS"
+  | "MULT"
+  | "DIV"
+  | "POW"
+  | "SQRT"
+  | "LPAREN"
+  | "RPAREN"
+  | "NUMBER"
+  | "IDENTIFIER"
+  | "SPACE"
+  | "UNOPENED_RPAREN"
+  | "UNKNOWN"
 
 export type TokenContextType =
-  | 'EXPR'
-  | 'LPAREN'
+  | "EXPR"
+  | "LPAREN"
 
 
 
@@ -44,20 +44,20 @@ type Lx = Lexeme<T, Ctx>
 
 
 // Tokens
-const minusTk: Tk = { type: 'MINUS', string: '-' }
-const plusTk: Tk = { type: 'PLUS', string: '+' }
-const multTk: Tk = { type: 'MULT', string: '*' }
-const divTk: Tk = { type: 'DIV', string: '/' }
-const powTk: Tk = { type: 'POW', string: '^' }
-const sqrtTk: Tk = { type: 'SQRT', string: 'sqrt' }
-const lParenTk: Tk = { type: 'LPAREN', string: '(', startCtx: 'LPAREN' }
-const rparenTk: Tk = { type: 'RPAREN', string: ')', endCtx: 'LPAREN' }
-const numberTk: Tk = { type: 'NUMBER', pattern: /^\d+([.]\d+)?/ }
-const idfTk: Tk = { type: 'IDENTIFIER', pattern: /^[a-zA-Z_][0-9a-zA-Z_]*/ }
-const spaceTk: Tk = { type: 'SPACE', pattern: /^\s+/ }
-const unopenedRparenTk: Tk = { type: 'UNOPENED_RPAREN', string: ')' }
+const minusTk: Tk = { type: "MINUS", string: "-" }
+const plusTk: Tk = { type: "PLUS", string: "+" }
+const multTk: Tk = { type: "MULT", string: "*" }
+const divTk: Tk = { type: "DIV", string: "/" }
+const powTk: Tk = { type: "POW", string: "^" }
+const sqrtTk: Tk = { type: "SQRT", string: "sqrt" }
+const lParenTk: Tk = { type: "LPAREN", string: "(", startCtx: "LPAREN" }
+const rparenTk: Tk = { type: "RPAREN", string: ")", endCtx: "LPAREN" }
+const numberTk: Tk = { type: "NUMBER", pattern: /^\d+([.]\d+)?/ }
+const idfTk: Tk = { type: "IDENTIFIER", pattern: /^[a-zA-Z_][0-9a-zA-Z_]*/ }
+const spaceTk: Tk = { type: "SPACE", pattern: /^\s+/ }
+const unopenedRparenTk: Tk = { type: "UNOPENED_RPAREN", string: ")" }
 const unknownTk: Tk = {
-  type: 'UNKNOWN',
+  type: "UNKNOWN",
   matcher: (input, i) => ({ i, value: input[i] }),
 }
 
@@ -86,13 +86,13 @@ const lparenTks: Tk[] = [
   // unknown input
   unknownTk,
 ]
-const exprTks: Tk[] = lparenTks.map(it => it.type === 'RPAREN' ? unopenedRparenTk : it)
+const exprTks: Tk[] = lparenTks.map(it => it.type === "RPAREN" ? unopenedRparenTk : it)
 
 const ctxs: Ctxs = {
-  'EXPR': exprTks,
-  'LPAREN': lparenTks,
+  "EXPR": exprTks,
+  "LPAREN": lparenTks,
 }
-const rootCtx: Ctx = 'EXPR'
+const rootCtx: Ctx = "EXPR"
 
 
 
@@ -100,11 +100,11 @@ const rootCtx: Ctx = 'EXPR'
 // Create formatter config
 
 const spacesByType: FormatterSpacesByType<T> = {
-  'MINUS': { l: 1, r: 1 },
-  'PLUS': { l: 1, r: 1 },
-  'MULT': { l: 1, r: 1 },
-  'DIV': { l: 1, r: 1 },
-  'SPACE': { remove: true },
+  "MINUS": { l: 1, r: 1 },
+  "PLUS": { l: 1, r: 1 },
+  "MULT": { l: 1, r: 1 },
+  "DIV": { l: 1, r: 1 },
+  "SPACE": { remove: true },
 }
 
 
@@ -112,16 +112,16 @@ const spacesByType: FormatterSpacesByType<T> = {
 
 // Test calculator formatter
 
-describe('formatterSpacesByType.v2', () => {
-  describe('formatter', () => {
+describe("formatterSpacesByType.v2", () => {
+  describe("formatter", () => {
     
     
     {
-      const input = '4   *(x2^3.14)@@#5))/(10)+'
+      const input = "4   *(x2^3.14)@@#5))/(10)+"
       test(strInputComment(input), () => {
         const lexemes = tokenize(input, ctxs, rootCtx)
         const formatted = formatSpacesByType(lexemes, spacesByType)
-        expect(formatted).toEqual('4 * (x2^3.14)@@#5)) / (10) + ')
+        expect(formatted).toEqual("4 * (x2^3.14)@@#5)) / (10) + ")
       })
     }
     
