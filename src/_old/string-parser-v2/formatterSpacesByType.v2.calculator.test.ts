@@ -1,12 +1,12 @@
 import {
   formatSpacesByType,
   type FormatterSpacesByType,
-} from "src/string-parser-v2/formatterSpacesByType.ts"
+} from "src/_old/string-parser-v2/formatterSpacesByType.ts"
 import {
   type ContextsOfTokens, type Lexeme,
   type Token,
   tokenize,
-} from "src/string-parser-v2/tokenizer.ts"
+} from "src/_old/string-parser-v2/tokenizer.ts"
 import { strInputComment } from "src/shared/utils/test/test.ts"
 import { describe, expect, test } from "vitest"
 
