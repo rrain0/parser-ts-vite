@@ -194,7 +194,7 @@ export default defineConfig([
       
       "@stylistic/member-delimiter-style": ["error", {
         multiline: { delimiter: "none", requireLast: true },
-        singleline: { delimiter: "semi", requireLast: false },
+        singleline: { delimiter: "comma", requireLast: false },
       }],
       "@stylistic/multiline-comment-style": "off",
       "@stylistic/multiline-ternary": "off",
