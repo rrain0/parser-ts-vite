@@ -12,12 +12,13 @@ describe("v4", () => {
       console.log("ENTERING TESTS")
       
       {
-        const input = `
-        
-        `
+        const input = "\n        \n        "
         test(strInputComment(input), () => {
           expect(env.tokenize(input)).toEqual([
-          
+            { tokenType: "LINE_END", i: 0, value: "\n" },
+            { tokenType: "SPACE", i: 1, "value": "        " },
+            { tokenType: "LINE_END", i: 9, value: "\n" },
+            { tokenType: "SPACE", i: 10, value: "        " },
           ])
         })
       }

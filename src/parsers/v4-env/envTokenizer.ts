@@ -88,16 +88,15 @@ export const rcurlyTemplate: Template =
 
 
 
-export type Context = ContextDefinition & ContextOperation
-export type NextContext = Context & ContextModifier
-export type NextContexts = NextContext[]
+export type Context = ContextDefinition & ContextOperation & ContextModifier
+export type Contexts = Context[]
 
 export interface ContextDefinition {
   contextType?: string
 }
 export interface ContextOperation {
-  select?: NextContexts
-  sequence?: NextContexts
+  select?: Contexts
+  sequence?: Contexts
   // "until" branches will be for(i++) { try match at i }
   until?: ContextOperation & ContextModifier
   templates?: Template[]
@@ -162,7 +161,7 @@ export const valueSubstitutionCtx: Context = {
       sequence: [
         { contextType: "SPACE", optional: true },
         { contextType: "VAR_NAME" },
-        { contextType: "SPACE", optional: true },
+        { contextType: "SPACE", optional: true, exit: true },
       ],
     },
     {
@@ -235,7 +234,7 @@ export type ContextNodes = Record<string, Context>
 
 
 
-export const contextNodes: ContextNodes = {
+export const contexts: ContextNodes = {
   "ENVS": envsCtx,
   "SPACE": spaceCtx,
   "LINE_END": lineEndCtx,
@@ -252,14 +251,13 @@ export interface Token {
   i: number
   value: string
 }
-export interface ContextBranch {
+export interface ContextPath {
   stack: StackEntry[]
   i0: number
 }
 export interface StackEntry {
-  node: NextContext
+  context: Context
   operatorI: number
-  reset: boolean
   success: boolean
 }
 
@@ -270,108 +268,137 @@ export function tokenize(
 ) {
   console.log("ENTERING TOKENIZE")
   const tokens: Token[] = []
-  const branches: ContextBranch[] = [
+  const paths: ContextPath[] = [
     {
       stack: [{
-        node: contextNodes["ENVS"],
-        operatorI: 0,
-        reset: true,
+        context: contexts["ENVS"],
+        operatorI: -1,
         success: false,
       }],
       i0: 0,
     },
   ]
-  let ci = 0
-  let ii = 0
+  
+  let si = 0 // stack index
+  let ii = 0 // input index
+  
   while (ii < input.length) {
+    
     console.log("TOKENS", JSON.stringify(tokens))
-    const branch = branches[0]
-    const { stack } = branch
-    const context = stack[branch.i0 + ci]
-    const { node } = context
     
-    const { contextType, select, sequence, until, templates } = node
-    const hasDefinition = !!contextType
-    const hasOperation = !!(select || sequence || until || templates)
-    
-    if (!hasDefinition && !hasOperation) {
+    const path = paths[0]
+    const { stack } = path
+    const curr = stack[path.i0 + si]
+    if (!curr) {
       throw new Error(
-        `Context must have definition or operation`
+        `Curr context must be present`
       )
     }
     
-    if (hasDefinition && !hasOperation) {
-      context.node = contextNodes[contextType]
-      continue
+    {
+      const { context } = curr
+      const { contextType, select, sequence, until, templates } = context
+      const hasDefinition = !!contextType
+      const hasOperation = !!(select || sequence || until || templates)
+      
+      if (!hasDefinition && !hasOperation) {
+        throw new Error(
+          `Context must have definition or operation`
+        )
+      }
+      
+      if (hasDefinition && !hasOperation) {
+        const context = contexts[contextType]
+        if (!context) {
+          throw new Error(
+            `Context node not found`
+          )
+        }
+        // Need copy modifiers
+        curr.context = { ...context, ...curr.context }
+        continue
+      }
     }
     
-    const prevContext = branch.stack[branch.i0 + ci - 1]
+    const { optional, exit, select, sequence, until, templates } = curr.context
+    
+    const prev = path.stack[path.i0 + si - 1] ?? { }
     
     if (select) {
-      if (context.reset) context.operatorI = 0
+      if (curr.operatorI >= 0) {
+        if (curr.success && select[curr.operatorI].exit) {
+          prev.success = true
+          path.stack.pop()
+          si--
+          continue
+        }
+        if (curr.success) {
+          curr.operatorI = -1
+          curr.success = false
+          continue
+        }
+      }
       
-      if (context.success && select[context.operatorI].exit) {
-        prevContext.success = true
-        branch.stack.pop()
-        ci--
+      curr.operatorI++
+      curr.success = false
+      
+      if (curr.operatorI >= select.length) {
+        if (optional) {
+          prev.success = true
+          path.stack.pop()
+          si--
+          continue
+        }
+        
+        curr.operatorI = -1
+        curr.success = false
         continue
       }
-      if (context.success) {
-        context.operatorI = 0
-        context.reset = true
-      }
-      context.success = false
       
-      if (!context.reset) context.operatorI++
-      context.reset = false
-      
-      if (context.operatorI >= select.length) {
-        branch.stack.pop()
-        ci--
-        continue
-      }
-      
-      const nextNode = select[context.operatorI]
-      const nextStackEntry: StackEntry = {
-        node: nextNode,
-        operatorI: 0,
-        reset: true,
+      const nextNode = select[curr.operatorI]
+      const next: StackEntry = {
+        context: nextNode,
+        operatorI: -1,
         success: false,
       }
-      branch.stack.push(nextStackEntry)
-      ci++
+      path.stack.push(next)
+      si++
       continue
     }
     else if (sequence) {
-      if (context.reset) context.operatorI = 0
-      
-      if (context.success && sequence[context.operatorI].exit) {
-        prevContext.success = true
-        branch.stack.pop()
-        ci--
-        continue
-      }
-      context.success = false
-      
-      if (!context.reset) context.operatorI++
-      context.reset = false
-      
-      if (context.operatorI >= sequence.length) {
-        prevContext.success = true
-        branch.stack.pop()
-        ci--
-        continue
+      if (curr.operatorI >= 0) {
+        if ((curr.success || sequence[curr.operatorI].optional) && sequence[curr.operatorI].exit) {
+          prev.success = true
+          path.stack.pop()
+          si--
+          continue
+        }
+        if (!(curr.success || sequence[curr.operatorI].optional)) {
+          prev.success = false
+          path.stack.pop()
+          si--
+          continue
+        }
       }
       
-      const nextNode = sequence[context.operatorI]
-      const nextStackEntry: StackEntry = {
-        node: nextNode,
+      curr.operatorI++
+      curr.success = false
+      
+      if (curr.operatorI >= sequence.length) {
+        prev.success = false
+        path.stack.pop()
+        si--
+        continue
+      }
+      
+      const nextNode = sequence[curr.operatorI]
+      const next: StackEntry = {
+        context: nextNode,
         operatorI: 0,
-        reset: true,
         success: false,
       }
-      branch.stack.push(nextStackEntry)
-      ci++
+      path.stack.push(next)
+      si++
       continue
     }
     else if (until) {
@@ -384,15 +411,15 @@ export function tokenize(
         const { tokenType, i, value } = match
         tokens.push({ tokenType, i, value })
         ii = i + value.length
-        prevContext.success = true
-        branch.stack.pop()
-        ci--
+        prev.success = true
+        path.stack.pop()
+        si--
         continue
       }
       else {
-        prevContext.success = false
-        branch.stack.pop()
-        ci--
+        prev.success = false
+        path.stack.pop()
+        si--
         continue
       }
       continue
@@ -430,4 +457,3 @@ function matchToken(
     }
   }
 }
-
