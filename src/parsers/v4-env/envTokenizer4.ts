@@ -131,6 +131,7 @@
  TOKEN
  Tokens with zero lenght are discarded.
  Context that produces zero-lenght token is treated unsuccessful.
+ Token has input part, start index, type.
  
  TOKENIZER
  Tokenizer cannot start without root context (usually "ENVS") provided
