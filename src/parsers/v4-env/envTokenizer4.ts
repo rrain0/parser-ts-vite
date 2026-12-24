@@ -1,4 +1,3 @@
-import { notundef } from "src/shared/utils/ts/tsIs.ts"
 
 
 // Chat GPT says I am implementing
@@ -28,15 +27,6 @@ import { notundef } from "src/shared/utils/ts/tsIs.ts"
  "A=1"
  "A=1   # c"
  "A=${B}    "
- */
-
-/*
- 
- Templates & contexts have two different responsibilities:
- - Templates describe how to recognize individual pieces of input.
- - Contexts describe how those pieces relate to one another.
-
-
  */
 
 
