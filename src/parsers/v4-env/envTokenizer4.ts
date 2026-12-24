@@ -1,14 +1,12 @@
 
 
-// Chat GPT says I am implementing
-// an explicit graph-based parser with multiple active execution roads.
-// Architecture - a graph-based parsing engine with explicit frontier management.
+/* ENV config for generic tokenizer */
 
 /*
  Syntax:
  
  Space: whitespaces or tabs.
- Line end: /r/n, /r, /n, sting end.
+ Line end: line terminator (/r/n, /r, /n) or sting end (regex $ anchor).
  
  Single-line comment: #... , //... .
  
@@ -18,6 +16,7 @@
  Comment can begin after variable definition after space.
  
  Substitution: ENV_VAR=RAW_VALUE${ENV_VAR_2}RAW_VALUE${ENV_VAR_3}${ENV_VAR_4}
+ Whitespaces inside substitution are allowed, lined terminators are not allowed.
  
  */
 
@@ -53,8 +52,10 @@
   
   OPERATOR
   Operator processes an array of contexts.
-  Only contexts that are directly in the operator's array
-  have influence on operator's execution via flags and match success.
+  Only contexts that are directly in the operator's array,
+  have influence on this operator's execution via flags and match success.
+  So, for example, { exit: true } and other flags do not propagate to other parent operators.
+  Operator without context with { exit: true } cannot terminate successfully.
   
   exit context: context with { exit: true }.
   optional context: context with { optional: true }.
@@ -102,20 +103,38 @@
  
  "parallel" flag
  Normally, context may succeed or may not.
- If { parallel: true } then context is succeeded and is not succeeded simultaneously.
+ If { parallel: true } then context is not succeeded on source road
+ and creates parallel road where it may succeed or not.
  For source road it is always treated unsuccessful and not consumed.
- But when parallel flag is found, new alternative road are created from current source road.
- For alternative road it is consumed.
- And alternative road can be considered successful or not later.
- Alternative road success is defined by content of context containing { parallel: true }.
- When operators & contexts that are DEFINED DIRECTLY in parallel context are consumed in order,
- then this alternative road is treated as successful.
- First defined successful alternative road retains.
- If none of alt roads are successful, then source road retains.
+ But when parallel flag is found, new parallel road are created from current source road.
+ For parallel road the context is consumed.
+ And parallel road can be considered successful or not later.
+ Alternative road can be retained if
+ operators & contexts that are defined in parallel context are consumed in order and
+ then at least 1 token consumed (can be endless token)
+ (it means the last context defined in parallel context begun successfully).
+ Consumed context does not imply succeeded context, it just means it appears on the road.
+ So parallel context defines template that must be matched before search freely.
+ A parallel road becomes eligible for retention when its declared execution path reaches
+ the successful beginning of its final context, having consumed at least one token.
+ When there are parallel roads, they consume 1 token each,
+ and only after that all roads consume next token.
+ For roads that start from same input index,
+ road is treated retained if its template's end token start index
+ is earliest, at same index it is retained if is defined earlier.
+ To decide whether some parallel road can be discarded
+ you must succeed or fail previously defined parallel road.
+ If none of parallel roads are successful, then source road retains.
+ { parallel: true } only creates new road and condition for it to be retained,
+ the rest is inherited from source road.
  
  TOKEN
  Tokens with zero lenght are discarded.
- Context that produces zero-lenght token directly is also discarded.
+ Context that produces zero-lenght token is treated unsuccessful.
+ 
+ TOKENIZER
+ Tokenizer cannot start without root context (usually "ENVS") provided
+ because syntax will be undefined because this is generic tokenizer.
  */
 /*
   FOR AI
@@ -279,20 +298,33 @@ export const valueSubstitutionCtx: Context = {
 
 
 /*
- After endless "RAW_VALUE" we create "SPACE" & "LINE_END" roads
- to be checked and if one of them is eventually success
- then there was select exit to parent context, and it is ok.
- Main road always skips this select exit beacuse for it this select never succeeded.
- And after it there is only one mandatory path "VALUE_SUBSTITUTION".
- And after it the sequence cycle reapeats to try find anoter parts of "VALUE".
+ After endless "RAW_VALUE" we create and check in parallel mode
+ "VALUE_SUBSTITUTION", "SPACE" -> "COMMENT", "SPACE" -> "LINE_END" roads.
+ It goes "VALUE_PART" -> "RAW_VALUE" -> "VALUE_SUBSTITUTION"
+ and sequence fails and optional to create parallel exits via comment and line end,
+ otherwise sequence succeeds in created parallel "VALUE_SUBSTITUTION".
+ So if "VALUE_SUBSTITUTION" is here, it be found earlier
+ and another parallels are dropped because they were created at the same input index.
+ And if it succeeds, then source road fails completely,
+ but new alt road to comment or line end retains.
  */
 const valueCtx: Context = {
   contextType: "VALUE",
   sequence: [
     {
-      contextType: "RAW_VALUE",
-      endless: true,
+      contextType: "VALUE_PART",
       optional: true,
+      sequence: [
+        {
+          contextType: "RAW_VALUE",
+          endless: true,
+          optional: true,
+        },
+        {
+          contextType: "VALUE_SUBSTITUTION",
+          parallel: true,
+        },
+      ],
     },
     {
       exit: true,
@@ -315,7 +347,6 @@ const valueCtx: Context = {
         },
       ],
     },
-    { contextType: "VALUE_SUBSTITUTION" },
   ],
 }
 
