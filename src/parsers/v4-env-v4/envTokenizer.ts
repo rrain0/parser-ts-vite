@@ -1,6 +1,3 @@
-import { notundef } from "src/shared/utils/ts/tsIs.ts"
-
-
 
 /* ENV config for generic tokenizer */
 
@@ -24,7 +21,7 @@ import { notundef } from "src/shared/utils/ts/tsIs.ts"
 
 
 /*
-  Valid syntax:
+ Valid syntax:
  "A=1"
  "A=1   # c"
  "A=${B}    "
@@ -33,37 +30,37 @@ import { notundef } from "src/shared/utils/ts/tsIs.ts"
 
 
 /*
-  PATTERN
-  Patterns are to be inserted in complete regex to match specific input.
-
-
-  TEMPLATE
-  Template have type that will be a token type.
-  Template may have string or regex to match against.
-  If regex exists, ignore string and try match regex.
-  Otherwise, if string exists, try match string.
-  Otherwise, if nothing exists, create Invalid config error.
-  Exists means exists literally, match result doesn't matter.
-  Regex must be made so it must check match from the beginning of string (use ^ anchor).
-  
-  
-  CONTEXT
-  Context may have type or be anonymous.
-  If token found by this context and there is not templateType to be used as tokenType,
-  you should use contextType as tokenType.
-  
-  OPERATOR
-  Operator processes an array of contexts.
-  Only contexts that are directly in the operator's array,
-  have influence on this operator's execution via flags and match success.
-  So, for example, { exit: true } and other flags do not propagate to other parent operators.
-  Operator without context with { exit: true } cannot terminate successfully.
-  
-  exit context: context with { exit: true }.
-  optional context: context with { optional: true }.
-  successful context: context is matched or is optional.
-  
-  "sequence" operator
+ PATTERN
+ Patterns are to be inserted in complete regex to match specific input.
+ 
+ 
+ TEMPLATE
+ Template have type that will be a token type.
+ Template may have string or regex to match against.
+ If regex exists, ignore string and try match regex.
+ Otherwise, if string exists, try match string.
+ Otherwise, if nothing exists, create Invalid config error.
+ Exists means exists literally, match result doesn't matter.
+ Regex must be made so it must check match from the beginning of string (use ^ anchor).
+ 
+ 
+ CONTEXT
+ Context may have type or be anonymous.
+ If token found by this context and there is not templateType to be used as tokenType,
+ you should use contextType as tokenType.
+ 
+ OPERATOR
+ Operator processes an array of contexts.
+ Only contexts that are directly in the operator's array,
+ have influence on this operator's execution via flags and match success.
+ So, for example, { exit: true } and other flags do not propagate to other parent operators.
+ Operator without context with { exit: true } cannot terminate successfully.
+ 
+ exit context: context with { exit: true }.
+ optional context: context with { optional: true }.
+ successful context: context is matched or is optional.
+ 
+ "sequence" operator
  Executes all contexts sequentially.
  - Contexts are processed in declaration order.
  - When context is entered to be processed,
@@ -138,21 +135,18 @@ import { notundef } from "src/shared/utils/ts/tsIs.ts"
  TOKENIZER
  Tokenizer cannot start without root context (usually "ENVS") provided
  because syntax will be undefined because this is generic tokenizer.
- Tokenizer returns array of roads of tokens
- and array of context stacks at the end token of each road.
  */
 /*
-  FOR AI
-  
-  Don't overcomplicate typescript types trying to introduce unions of records,
-  it is hard to use and maintain.
-  
-  Tokenizer storage: A graph of roads.
-  Tokenizer have array of road ends.
-  Roads cannot merge, only be created, be continued or be dropped.
-  
+ FOR AI
+ 
+ Don't overcomplicate typescript types trying to introduce unions of records,
+ it is hard to use and maintain.
+ 
+ Tokenizer storage: A graph of roads.
+ Tokenizer have array of road ends.
+ Roads cannot merge, only be created, be continued or be dropped.
+ 
  */
-
 
 
 
@@ -190,7 +184,7 @@ export type ContextCollection = Record<string, Context>
 
 
 /*** PATTERNS ***/
-
+  
 // Any spaces (whitespace, tab).
 export const spacePat: Pattern = `[ \t]`
 
@@ -247,7 +241,6 @@ export const blankLineEndCtx: Context = {
     { contextType: "LINE_END", exit: true },
   ],
 }
-
 
 export const commentCtx: Context = {
   contextType: "COMMENT",
@@ -309,7 +302,7 @@ export const valueSubstitutionCtx: Context = {
  It goes "VALUE_PART" -> "RAW_VALUE" -> "VALUE_SUBSTITUTION"
  and sequence fails and optional to create parallel exits via comment and line end,
  otherwise sequence succeeds in created parallel "VALUE_SUBSTITUTION".
- So if "VALUE_SUBSTITUTION" is here, it was found earlier
+ So if "VALUE_SUBSTITUTION" is here, it be found earlier
  and another parallels are dropped because they were created at the same input index.
  And if it succeeds, then source road fails completely,
  but new alt road to comment or line end retains.
@@ -406,243 +399,3 @@ export const contextCollection: ContextCollection = {
   
   "ENVS": envsCtx,
 }
-
-
-
-export interface ContextState {
-  context: Context
-  opI: number
-  opISuccess: boolean
-}
-export interface Token {
-  tokenType: string
-  value: string
-  i: number
-}
-
-export interface RoadSegment {
-  prevRoadSegment: RoadSegment | undefined
-  contextTransitionStack: ContextState[]
-  roadStart: boolean
-  token: Token | undefined
-}
-export type Roads = RoadSegment[]
-
-
-
-
-export function tokenize(
-  input: string,
-  contextCollection: ContextCollection
-) {
-  
-  // Roads contain road ends.
-  // Road segment is one token and context-transition stack
-  const roads: Roads = [
-    {
-      prevRoadSegment: undefined,
-      contextTransitionStack: [
-        {
-          context: ensureContext({ contextType: "ENVS" }, contextCollection),
-          opI: -1,
-          opISuccess: false,
-        },
-      ],
-      roadStart: false,
-      token: undefined,
-    },
-  ]
-  
-  let ii = 0 // input index
-  
-  while (ii < input.length) {
-    for (let ri = 0; ri < roads.length; ri++) {
-      const road = roads[ri]
-      
-      const popCurr = () => {
-        if (road.contextTransitionStack.length >= 2) {
-          road.contextTransitionStack.pop()
-          return
-        }
-        
-        const { prevRoadSegment } = road
-        if (!prevRoadSegment) {
-          throw new Error(
-            `Prev road segment is undefined`
-          )
-        }
-        
-        roads[ri] = prevRoadSegment
-      }
-      
-      const curr = road.contextTransitionStack.at(-1)
-      if (!curr) {
-        throw new Error(
-          `contextTransitionStack cannot be empty`
-        )
-      }
-      
-      const prev = (() => {
-        if (road.contextTransitionStack.length <= 1) {
-          return road.prevRoadSegment?.contextTransitionStack.at(-1) ?? { } as ContextState
-        }
-        return road.contextTransitionStack.at(-2)!
-      })()
-      
-      const pushNext = (nextContext: Context) => {
-        // Move to the next context item
-        curr.opI++
-        curr.opISuccess = false
-        
-        const nextContextState: ContextState = {
-          context: nextContext,
-          opI: -1,
-          opISuccess: false,
-        }
-        road.contextTransitionStack.push(nextContextState)
-      }
-      
-      const { sequence, select, templates } = curr.context
-      
-      if (sequence) {
-        const opCtx = () => sequence[curr.opI]
-        
-        // Check result of previously processed operation context item
-        if (curr.opI >= 0) {
-          // If exit with success or optional then sequence succeeded
-          if ((curr.opISuccess || opCtx().optional) && opCtx().exit) {
-            prev.opISuccess = true
-            popCurr()
-            continue
-          }
-          // If not succeeded and not optional then sequence failed
-          if (!curr.opISuccess && !opCtx().optional) {
-            prev.opISuccess = false
-            popCurr()
-            continue
-          }
-          // If no exit and no fail and no more items, then rest sequence to repeat
-          if (curr.opI + 1 >= sequence.length) {
-            prev.opISuccess = false
-            curr.opI = -1
-            continue
-          }
-        }
-        
-        // Move to the next context item
-        pushNext(opCtx())
-        continue
-      }
-      
-      if (select) {
-        const opCtx = () => select[curr.opI]
-        
-        // Check result of previously processed operation context item
-        if (curr.opI >= 0) {
-          // If exit with success or optional then select succeeded
-          if ((curr.opISuccess || opCtx().optional) && opCtx().exit) {
-            prev.opISuccess = true
-            popCurr()
-            continue
-          }
-          // If success without exit then reset select to repeat
-          if (curr.opISuccess || opCtx().optional) {
-            prev.opISuccess = false
-            curr.opI = -1
-            continue
-          }
-        }
-        
-        // Move to the next context item
-        pushNext(opCtx())
-        continue
-      }
-      
-      if (templates) {
-        const token = matchToken(input, ii, templates)
-        if (token) {
-          road.token = token
-          ii = token.i + token.value.length
-          //TODO create new road segment and copy context stack
-          continue
-        }
-        else {
-          prev.opISuccess = false
-          popCurr()
-          continue
-        }
-        continue
-      }
-      
-    }
-  }
-}
-
-
-
-export function ensureContext(
-  context: Context,
-  contextCollection: ContextCollection
-): Context {
-  const { contextType, select, sequence, templates } = context
-  
-  const hasDefinition = !!contextType
-  const hasOperation = !!(select || sequence)
-  const hasTemplates = !!templates?.length
-  
-  if (!hasDefinition && !hasOperation && !hasTemplates) {
-    throw new Error(
-      `Context must have definition or operation or templates`
-    )
-  }
-  
-  const hasOnlyDefinition = hasDefinition && !hasOperation && !hasTemplates
-  
-  if (hasOnlyDefinition) {
-    const fullContext = contextCollection[contextType]
-    if (!fullContext) {
-      throw new Error(
-        `Context is not found in context collection`
-      )
-    }
-    
-    return fullContext
-  }
-  
-  return context
-}
-
-
-
-
-function matchToken(
-  input: string,
-  i: number,
-  templates: Template[]
-): Token | undefined {
-  for (const template of templates) {
-    
-    // Try match by regex
-    if (template.regex) {
-      const fromValue = input.substring(i)
-      const match = fromValue.match(template.regex)
-      if (match) {
-        const [value] = match
-        return { tokenType: template.templateType, i, value }
-      }
-      return undefined
-    }
-    
-    // Try match by exact string
-    if (notundef(template.string)) {
-      const value = input.substring(i, i + template.string.length)
-      if (template.string === value) {
-        return { tokenType: template.templateType, i, value }
-      }
-      return undefined
-    }
-    
-  }
-}
-
-

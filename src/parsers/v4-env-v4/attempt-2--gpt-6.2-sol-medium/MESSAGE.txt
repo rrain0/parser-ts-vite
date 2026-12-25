@@ -1,0 +1,110 @@
+
+Модель хорошо объяснила что пофиксила, говорит работу доделала до конца.
+
+
+10m 32s
+
+
+
+Implemented a generic road-based tokenizer in TypeScript according to your configuration architecture, without hardcoding ENV syntax into the tokenizer itself.
+1. Source code
+- generic-tokenizer.ts — standalone tokenizer implementation.
+- generic-road-tokenizer(1).zip — complete project containing the tokenizer, adapted ENV configuration, 23 automated tests, TypeScript configuration, and documentation.
+2. Implemented functionality
+Feature	Supported
+sequence operator	Yes
+select operator	Yes
+Ordered template matching	Yes
+Named and anonymous contexts	Yes
+exit flag	Yes
+optional flag	Yes
+endless flag	Yes
+parallel flag	Yes
+Road graph and active road ends	Yes
+Parallel road retention and discarding	Yes
+Zero-length token rejection	Yes
+Invalid configuration detection	Yes
+The implementation uses ordinary TypeScript interfaces rather than complicated discriminated unions. It has no runtime dependencies.
+3. Usage
+import { Tokenizer } from './generic-tokenizer.ts'
+import {
+  contextCollection,
+  envsCtx,
+} from './env-tokenizer.example.ts'
+
+const tokenizer = new Tokenizer(contextCollection)
+
+const tokens = tokenizer.tokenize(
+  'A=1   # c',
+  envsCtx,
+)
+
+console.log(tokens)
+
+Result:
+[
+  { type: "VAR_NAME", value: "A", startIndex: 0 },
+  { type: "EQ", value: "=", startIndex: 1 },
+  { type: "RAW_VALUE", value: "1", startIndex: 2 },
+  { type: "SPACE", value: "   ", startIndex: 3 },
+  { type: "HASH", value: "#", startIndex: 6 },
+  { type: "SPACE", value: " ", startIndex: 7 },
+  {
+    type: "SINGLE_LINE_COMMENT_CONTENT",
+    value: "c",
+    startIndex: 8
+  }
+]
+
+The road graph is also accessible:
+tokenizer.roads
+tokenizer.roadEnds
+
+4. Parallel execution architecture
+Each road maintains its own:
+- Input cursor.
+- Context execution stack.
+- Token history.
+- Pending endless token.
+- Parallel eligibility markers.
+- Parent road identifier.
+Roads share their existing immutable token history when forked, avoiding unnecessary duplication.
+
+The scheduler advances each active road by at most one token event or
+scan-index transition per round. Eligible roads pause until arbitration
+determines the winner by the earliest final-context token position, with declaration order breaking ties.
+
+Roads never merge. When a road wins, the active execution end switches to
+that road and the competing roads are discarded.
+5. Changes required in your configuration
+I identified several contradictions that needed to be resolved:
+1. EOF handling. Your $ regex produces a zero-length match, which conflicts with
+the zero-length rejection rule. I introduced an explicit non-emitting context:
+   { eof: true, exit: true }
+2. Missing context reference. VAR_NAME was referenced inside the substitution context
+but was not registered in contextCollection.
+3. Missing exit flags. The nested parallel sequences SPACE → COMMENT and SPACE → LINE_END
+needed direct successful exit contexts.
+4. Malformed substitutions. The original optional VALUE_PART structure
+could swallow a substitution failure. The adapted ENV configuration uses
+a required SUBSTITUTION_AND_REST context to reject incomplete expressions such as A=${B.
+The original VALUE_PART structure is also covered by a compatibility test for your valid examples.
+6. Testing
+All 23 automated tests passed on Node.js 24, including:
+A=1
+A=1   # c
+A=${B}
+A=foo${ B }bar${C}${D}  // comment
+A=abc def
+A=1#c
+
+The tests also verify competing parallel roads, declaration-order tie-breaking,
+endless tokens, malformed expressions, and invalid configurations.
+
+To run them after extracting the archive:
+npm test
+
+One limitation remains: highly ambiguous configurations can create many roads,
+so the engine has an execution budget and a context-stack depth limit.
+The runtime tests passed, but a separate tsc compiler check could not be performed
+because the TypeScript compiler was not installed in the execution environment.
